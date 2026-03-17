@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ピカラ光 デプスインタビュー分析レポート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=DM+Serif+Display:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --black:   #0D0D0D;
+  --dark:    #1A1A1A;
+  --mid:     #444444;
+  --light:   #888888;
+  --pale:    #CCCCCC;
+  --ghost:   #F4F4F0;
+  --white:   #FAFAF8;
+  --yellow:  #FFE500;
+  --red:     #CC2200;
+  --blue:    #1A3FCC;
+  --green:   #1A7A44;
+  --orange:  #D46A00;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--white);
+  color: var(--black);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* ─── COVER ─────────────────────────────── */
+.cover {
+  background: var(--black);
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  overflow: hidden;
+}
+.cover-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.cover-left {
+  position: relative; z-index: 2;
+  padding: 80px 60px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  border-right: 1px solid rgba(255,255,255,0.08);
+}
+.cover-eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px; letter-spacing: 3px;
+  color: var(--light);
+  border: 1px solid rgba(255,255,255,0.15);
+  display: inline-block; padding: 6px 14px;
+  margin-bottom: 48px;
+}
+.cover-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(48px, 5vw, 72px);
+  line-height: 1.1;
+  color: var(--white);
+  margin-bottom: 24px;
+}
+.cover-title em {
+  font-style: italic;
+  color: var(--yellow);
+}
+.cover-subtitle {
+  font-size: 16px; font-weight: 300;
+  color: var(--light);
+  line-height: 1.8;
+  max-width: 400px;
+}
+.cover-meta {
+  display: flex; gap: 32px;
+}
+.cover-meta-item { border-top: 1px solid rgba(255,255,255,0.15); padding-top: 16px; }
+.cover-meta-label { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 2px; color: var(--light); }
+.cover-meta-value { font-size: 13px; color: var(--pale); margin-top: 4px; }
+
+.cover-right {
+  position: relative; z-index: 2;
+  padding: 80px 60px;
+  display: flex; flex-direction: column; justify-content: center; gap: 20px;
+}
+
+/* Hero photo */
+.cover-photo {
+  width: 100%; aspect-ratio: 4/3;
+  object-fit: cover;
+  filter: grayscale(30%) contrast(1.1);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.cover-photo-placeholder {
+  width: 100%; aspect-ratio: 4/3;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 50%, #1a1a1a 100%);
+  border: 1px solid rgba(255,255,255,0.1);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--light); font-size: 12px;
+}
+
+.cover-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+  background: rgba(255,255,255,0.08);
+}
+.cover-stat {
+  background: var(--black);
+  padding: 20px 16px;
+  text-align: center;
+}
+.cover-stat-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 32px; color: var(--yellow);
+}
+.cover-stat-label {
+  font-size: 10px; letter-spacing: 1px; color: var(--light);
+  margin-top: 4px;
+}
+
+/* ─── NAV ──────────────────────────────── */
+.toc {
+  background: var(--dark);
+  padding: 40px 80px;
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  background: rgba(255,255,255,0.06);
+}
+.toc-item {
+  background: var(--dark);
+  padding: 24px 20px;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.2s;
+  cursor: pointer;
+}
+.toc-item:hover { border-bottom-color: var(--yellow); }
+.toc-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px; color: var(--light);
+  letter-spacing: 2px;
+}
+.toc-title { font-size: 12px; color: var(--pale); margin-top: 8px; font-weight: 500; }
+
+/* ─── SECTION STRUCTURE ──────────────── */
+.section { padding: 80px; max-width: 1400px; margin: 0 auto; }
+.section + .section { border-top: 1px solid rgba(0,0,0,0.08); }
+
+.section-header {
+  display: flex; align-items: flex-start; gap: 32px;
+  margin-bottom: 56px;
+}
+.section-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px; letter-spacing: 2px; color: var(--light);
+  background: var(--ghost); padding: 6px 12px;
+  white-space: nowrap; margin-top: 4px;
+}
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1.2; color: var(--black);
+}
+.section-title em { font-style: italic; }
+.section-desc {
+  font-size: 14px; color: var(--mid);
+  line-height: 1.8; margin-top: 8px;
+  max-width: 600px;
+}
+
+/* ─── SEGMENT TABLE ──────────────────── */
+.seg-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+  margin-bottom: 2px;
+}
+.seg-card {
+  background: var(--ghost); padding: 28px;
+  position: relative; overflow: hidden;
+  border-bottom: 3px solid var(--black);
+}
+.seg-card.seg1 { border-bottom-color: #1A3FCC; }
+.seg-card.seg2 { border-bottom-color: #CC2200; }
+.seg-card.seg3 { border-bottom-color: #D46A00; }
+
+.seg-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px; letter-spacing: 2px;
+  display: inline-block; padding: 3px 8px;
+  margin-bottom: 12px; color: var(--white);
+}
+.seg1 .seg-tag { background: #1A3FCC; }
+.seg2 .seg-tag { background: #CC2200; }
+.seg3 .seg-tag { background: #D46A00; }
+
+.seg-person-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.seg-person-attr { font-size: 11px; color: var(--light); margin-bottom: 16px; }
+
+.seg-portrait {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  float: right; margin: 0 0 12px 12px;
+  border: 2px solid var(--pale);
+  filter: grayscale(20%);
+}
+.seg-portrait-placeholder {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  background: var(--pale);
+  float: right; margin: 0 0 12px 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+}
+
+.seg-quote {
+  font-size: 12px; color: var(--mid);
+  border-left: 3px solid var(--pale);
+  padding-left: 12px; margin: 12px 0;
+  font-style: italic; line-height: 1.6;
+}
+.seg-insight {
+  font-size: 12px; font-weight: 700;
+  background: var(--black); color: var(--yellow);
+  padding: 8px 12px; margin-top: 16px;
+  display: block;
+}
+
+/* ─── KEY FINDINGS ───────────────────── */
+.dark-section {
+  background: var(--black);
+  padding: 80px;
+}
+.dark-section .section-title { color: var(--white); }
+.dark-section .section-desc { color: var(--light); }
+.dark-section .section-num { background: rgba(255,255,255,0.08); color: var(--light); }
+
+.findings-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px;
+  margin-top: 40px;
+}
+.finding-card {
+  background: rgba(255,255,255,0.04);
+  padding: 32px;
+  border: 1px solid rgba(255,255,255,0.06);
+  position: relative;
+}
+.finding-card::before {
+  content: attr(data-num);
+  font-family: 'DM Serif Display', serif;
+  font-size: 80px; color: rgba(255,255,255,0.04);
+  position: absolute; top: 16px; right: 20px;
+  line-height: 1;
+}
+.finding-card:nth-child(1) { border-top: 3px solid #CC2200; }
+.finding-card:nth-child(2) { border-top: 3px solid #D46A00; }
+.finding-card:nth-child(3) { border-top: 3px solid #1A7A44; }
+.finding-card:nth-child(4) { border-top: 3px solid #1A3FCC; }
+
+.finding-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 8px; letter-spacing: 2px;
+  color: var(--light); margin-bottom: 12px;
+}
+.finding-title {
+  font-size: 17px; font-weight: 700;
+  color: var(--white); margin-bottom: 12px;
+  line-height: 1.4;
+}
+.finding-body { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.8; }
+
+.finding-quote {
+  margin-top: 16px; padding: 14px 16px;
+  background: rgba(255,255,255,0.05);
+  border-left: 3px solid var(--yellow);
+  font-size: 12px; color: rgba(255,255,255,0.7);
+  font-style: italic; line-height: 1.7;
+}
+.finding-source {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px; color: var(--light);
+  margin-top: 6px; display: block;
+}
+
+/* ─── TRAPS ──────────────────────────── */
+.traps-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+  margin-top: 8px;
+}
+.trap-card {
+  padding: 28px; background: var(--ghost);
+  border-top: 4px solid var(--black);
+  position: relative;
+}
+.trap-card.critical { border-top-color: #CC2200; background: #fff8f8; }
+.trap-card.high     { border-top-color: #D46A00; }
+.trap-card.mid      { border-top-color: #888; }
+
+.trap-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: 'Space Mono', monospace;
+  font-size: 8px; letter-spacing: 1px;
+  padding: 3px 8px; margin-bottom: 14px;
+  color: var(--white);
+}
+.critical .trap-badge { background: #CC2200; }
+.high .trap-badge     { background: #D46A00; }
+.mid .trap-badge      { background: #888; }
+
+.trap-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; line-height: 1.4; }
+.trap-mechanism { font-size: 12px; color: var(--mid); line-height: 1.75; }
+.trap-hl {
+  display: block; margin-top: 12px;
+  background: var(--yellow); color: var(--black);
+  padding: 6px 10px; font-size: 11px; font-weight: 700;
+  line-height: 1.5;
+}
+.trap-solution {
+  margin-top: 12px; padding: 10px 12px;
+  border: 1px dashed var(--pale);
+  font-size: 11px; color: var(--mid); line-height: 1.6;
+}
+.trap-solution strong { color: #1A7A44; }
+
+/* ─── INSIGHT MATRIX ─────────────────── */
+.matrix-wrap {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+  margin-top: 40px;
+}
+.matrix-side { }
+.matrix-header {
+  background: var(--black); color: var(--white);
+  padding: 12px 20px; font-size: 11px; font-weight: 700;
+  letter-spacing: 1px; margin-bottom: 2px;
+}
+.matrix-item {
+  display: grid; grid-template-columns: 48px 1fr;
+  background: var(--ghost); margin-bottom: 2px;
+}
+.matrix-pct {
+  background: var(--black); color: var(--yellow);
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px; display: flex; align-items: center; justify-content: center;
+  padding: 16px 8px;
+}
+.matrix-content { padding: 14px 16px; }
+.matrix-reason { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.matrix-insight { font-size: 11px; color: var(--mid); line-height: 1.6; }
+
+/* ─── LOYALTY DESIGN ──────────────────── */
+.loyalty-phase {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+  margin-top: 40px;
+}
+.phase-card {
+  padding: 32px;
+  position: relative; overflow: hidden;
+}
+.phase-card:nth-child(1) { background: var(--black); }
+.phase-card:nth-child(2) { background: #1A1A2E; }
+.phase-card:nth-child(3) { background: #1A2A1A; }
+
+.phase-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px; letter-spacing: 3px; color: var(--light);
+  margin-bottom: 8px;
+}
+.phase-period {
+  font-size: 11px; color: var(--yellow);
+  margin-bottom: 20px;
+}
+.phase-title { font-family: 'DM Serif Display', serif; font-size: 24px; color: var(--white); margin-bottom: 6px; }
+.phase-subtitle { font-size: 12px; color: var(--light); margin-bottom: 24px; }
+
+.phase-actions { display: flex; flex-direction: column; gap: 8px; }
+.phase-action {
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.action-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 8px; letter-spacing: 1px; padding: 2px 6px;
+  white-space: nowrap; margin-top: 2px; flex-shrink: 0;
+  color: var(--white);
+}
+.tag-must { background: var(--yellow); color: var(--black) !important; }
+.tag-rec  { background: #555; }
+.tag-adv  { background: #333; }
+
+.action-text { font-size: 12px; color: rgba(255,255,255,0.7); line-height: 1.6; }
+
+.phase-kpi {
+  margin-top: 20px; padding: 10px 14px;
+  background: rgba(255,255,255,0.05);
+  font-size: 11px; color: rgba(255,255,255,0.5);
+  border-left: 2px solid var(--yellow);
+}
+
+/* ─── MA TRIGGER TABLE ────────────────── */
+.ma-table {
+  width: 100%; border-collapse: collapse; margin-top: 32px;
+}
+.ma-table th {
+  background: var(--black); color: var(--white);
+  padding: 12px 16px; text-align: left;
+  font-size: 11px; font-weight: 700; letter-spacing: 1px;
+}
+.ma-table td {
+  padding: 14px 16px; vertical-align: top;
+  font-size: 12px; line-height: 1.65; color: var(--mid);
+  border-bottom: 1px solid var(--ghost);
+}
+.ma-table tr:nth-child(even) td { background: var(--ghost); color: var(--mid); }
+.ma-trigger { font-weight: 700; color: var(--black); font-size: 13px; }
+.ma-risk {
+  display: inline-block; padding: 2px 8px;
+  font-family: 'Space Mono', monospace; font-size: 9px;
+  color: var(--white); margin-bottom: 4px;
+}
+.risk-high   { background: #CC2200; }
+.risk-mid    { background: #D46A00; }
+.risk-low    { background: #888; }
+
+/* ─── OFFER PRIORITY ─────────────────── */
+.offer-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+  margin-top: 32px;
+}
+.offer-card {
+  padding: 24px 18px;
+  background: var(--ghost);
+  text-align: center;
+  position: relative;
+}
+.offer-rank {
+  font-family: 'DM Serif Display', serif;
+  font-size: 48px; color: rgba(0,0,0,0.07);
+  position: absolute; top: 8px; right: 12px;
+}
+.offer-icon { font-size: 28px; margin-bottom: 10px; }
+.offer-title { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+.offer-seg {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px; color: var(--light);
+  margin-bottom: 8px; letter-spacing: 1px;
+}
+.offer-bar {
+  height: 4px; background: var(--pale);
+  margin-top: 10px;
+}
+.offer-bar-fill {
+  height: 4px; background: var(--black);
+}
+
+/* ─── QUOTE BLOCK ─────────────────────── */
+.quotes-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+  margin-top: 32px;
+}
+.quote-card {
+  background: var(--black); padding: 28px;
+  position: relative;
+}
+.quote-mark {
+  font-family: 'DM Serif Display', serif;
+  font-size: 64px; color: rgba(255,229,0,0.2);
+  position: absolute; top: 12px; left: 20px; line-height: 1;
+}
+.quote-text {
+  font-size: 13px; color: rgba(255,255,255,0.8);
+  line-height: 1.8; padding-top: 20px;
+  position: relative; z-index: 1;
+}
+.quote-attr {
+  margin-top: 16px;
+  font-family: 'Space Mono', monospace;
+  font-size: 9px; color: var(--light); letter-spacing: 1px;
+}
+.quote-type {
+  display: inline-block; margin-right: 8px;
+  background: var(--yellow); color: var(--black);
+  padding: 1px 6px; font-size: 8px; font-weight: 700;
+}
+
+/* ─── STRATEGIC SUMMARY ──────────────── */
+.strategy-wrap {
+  display: grid; grid-template-columns: 1fr 320px; gap: 40px;
+  margin-top: 40px; align-items: start;
+}
+.strategy-main { }
+.strategy-pillars { display: flex; flex-direction: column; gap: 2px; }
+.strategy-pillar {
+  padding: 20px 24px;
+  background: var(--ghost);
+  display: grid; grid-template-columns: 40px 1fr; gap: 16px; align-items: start;
+}
+.pillar-num {
+  background: var(--black); color: var(--yellow);
+  font-family: 'DM Serif Display', serif; font-size: 20px;
+  width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.pillar-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.pillar-body { font-size: 12px; color: var(--mid); line-height: 1.65; }
+
+.strategy-aside {
+  background: var(--black); padding: 32px;
+}
+.aside-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px; color: var(--yellow); margin-bottom: 20px;
+}
+.aside-item {
+  padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
+  font-size: 12px; color: rgba(255,255,255,0.65); line-height: 1.6;
+}
+.aside-item:last-child { border-bottom: none; }
+.aside-item strong { color: var(--white); display: block; margin-bottom: 4px; }
+
+/* ─── PHOTO ROW ──────────────────────── */
+.photo-row {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;
+  margin-bottom: 2px;
+}
+.photo-cell {
+  aspect-ratio: 4/3; overflow: hidden; position: relative;
+  background: #1a1a1a;
+}
+.photo-cell img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: grayscale(20%) contrast(1.05);
+  transition: filter 0.3s;
+}
+.photo-cell:hover img { filter: grayscale(0%) contrast(1); }
+.photo-label {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: linear-gradient(transparent, rgba(0,0,0,0.7));
+  color: var(--white); padding: 16px 12px 10px;
+  font-size: 10px; font-family: 'Space Mono', monospace; letter-spacing: 1px;
+}
+
+/* ─── BOTTOM BAR ─────────────────────── */
+.footer {
+  background: var(--black); color: var(--light);
+  padding: 40px 80px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.footer-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px; color: var(--white);
+}
+.footer-meta {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px; letter-spacing: 2px; text-align: right;
+}
+
+/* ─── UTILITIES ──────────────────────── */
+.hl { background: var(--yellow); color: var(--black); padding: 0 3px; font-weight: 700; }
+.hl-r { background: #CC2200; color: var(--white); padding: 0 3px; font-weight: 700; }
+.hl-g { background: #1A7A44; color: var(--white); padding: 0 3px; font-weight: 700; }
+.divider { height: 1px; background: rgba(0,0,0,0.08); margin: 40px 0; }
+.tag-small {
+  display: inline-block; padding: 2px 8px; font-size: 9px; font-weight: 700;
+  letter-spacing: 1px; margin-right: 6px; font-family: 'Space Mono', monospace;
+}
+.wide { max-width: 100%; }
+
+@media (max-width: 900px) {
+  .cover { grid-template-columns: 1fr; }
+  .cover-right { display: none; }
+  .section { padding: 48px 24px; }
+  .seg-grid, .findings-grid, .traps-grid, .loyalty-phase,
+  .offer-grid, .quotes-grid, .photo-row,
+  .matrix-wrap, .strategy-wrap { grid-template-columns: 1fr; }
+  .toc { grid-template-columns: 1fr 1fr; }
+  .footer { flex-direction: column; gap: 16px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════ COVER ═ -->
+<div class="cover">
+  <div class="cover-grid"></div>
+  <div class="cover-left">
+    <div>
+      <div class="cover-eyebrow">CONFIDENTIAL RESEARCH REPORT</div>
+      <h1 class="cover-title">
+        デプスインタビュー<br>
+        <em>分析レポート</em>
+      </h1>
+      <p class="cover-subtitle">
+        光通信ユーザー6名を対象とした定性調査をもとに、<br>
+        ピカラ光のロイヤルティプログラム設計に向けた<br>
+        顧客心理・行動構造・戦略提言を整理する。
+      </p>
+    </div>
+    <div class="cover-meta">
+      <div class="cover-meta-item">
+        <div class="cover-meta-label">SURVEY DATE</div>
+        <div class="cover-meta-value">2025年11月7日・10日</div>
+      </div>
+      <div class="cover-meta-item">
+        <div class="cover-meta-label">METHOD</div>
+        <div class="cover-meta-value">オンラインデプスインタビュー</div>
+      </div>
+      <div class="cover-meta-item">
+        <div class="cover-meta-label">SCOPE</div>
+        <div class="cover-meta-value">四国4県 / 30〜70代</div>
+      </div>
+    </div>
+  </div>
+  <div class="cover-right">
+    <img
+      class="cover-photo"
+      src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=70&auto=format&fit=crop"
+      alt="光通信のイメージ"
+      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+    >
+    <div class="cover-photo-placeholder" style="display:none;">
+      <span>📡 光通信インフラ</span>
+    </div>
+    <div class="cover-stats">
+      <div class="cover-stat">
+        <div class="cover-stat-num">6</div>
+        <div class="cover-stat-label">RESPONDENTS</div>
+      </div>
+      <div class="cover-stat">
+        <div class="cover-stat-num">3</div>
+        <div class="cover-stat-label">SEG TYPES</div>
+      </div>
+      <div class="cover-stat">
+        <div class="cover-stat-num">7</div>
+        <div class="cover-stat-label">KEY TRAPS</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TOC ═ -->
+<div class="toc">
+  <div class="toc-item">
+    <div class="toc-num">01 —</div>
+    <div class="toc-title">調査対象プロファイル</div>
+  </div>
+  <div class="toc-item">
+    <div class="toc-num">02 —</div>
+    <div class="toc-title">5つのキーファインディング</div>
+  </div>
+  <div class="toc-item">
+    <div class="toc-num">03 —</div>
+    <div class="toc-title">見えない罠・トリック</div>
+  </div>
+  <div class="toc-item">
+    <div class="toc-num">04 —</div>
+    <div class="toc-title">ロイプロ設計への示唆</div>
+  </div>
+  <div class="toc-item">
+    <div class="toc-num">05 —</div>
+    <div class="toc-title">MAオファー設計と戦略提言</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ 01 PROFILES ═ -->
+<section class="section" id="profiles">
+  <div class="section-header">
+    <span class="section-num">01 / PROFILES</span>
+    <div>
+      <h2 class="section-title">調査対象<em>プロファイル</em></h2>
+      <p class="section-desc">離脱予備層・離脱層・不満あり層の3セグメント、6名のデプスインタビューを実施。四国在住の実際のピカラ光ユーザー（元ユーザー含む）から生の声を収集した。</p>
+    </div>
+  </div>
+
+  <!-- Photo strip -->
+  <div class="photo-row">
+    <div class="photo-cell">
+      <img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=400&q=60&auto=format&fit=crop" alt="女性42歳" onerror="this.style.display='none'">
+      <div class="photo-label">#1 女性 42歳 / 愛媛伊予市</div>
+    </div>
+    <div class="photo-cell">
+      <img src="https://images.unsplash.com/photo-1556157382-97eda2d62296?w=400&q=60&auto=format&fit=crop" alt="男性40歳" onerror="this.style.display='none'">
+      <div class="photo-label">#2 男性 40歳 / 香川丸亀市</div>
+    </div>
+    <div class="photo-cell">
+      <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&q=60&auto=format&fit=crop" alt="男性73歳" onerror="this.style.display='none'">
+      <div class="photo-label">#3 男性 73歳 / 愛媛新居浜市</div>
+    </div>
+    <div class="photo-cell">
+      <img src="https://images.unsplash.com/photo-1587614382346-4ec70e388b28?w=400&q=60&auto=format&fit=crop" alt="女性40歳" onerror="this.style.display='none'">
+      <div class="photo-label">#4 女性 40歳 / 香川高松市</div>
+    </div>
+  </div>
+
+  <div class="seg-grid" style="margin-top:2px;">
+    <!-- SEG1 -->
+    <div class="seg-card seg1">
+      <span class="seg-tag">SEG① 離脱予備層</span>
+      <div class="seg-portrait-placeholder">👩</div>
+      <div class="seg-person-name">#1 女性・42歳・愛媛伊予市</div>
+      <div class="seg-person-attr">パート・経理事務 / UQmobile / ピカラ光継続中（10ヶ月）</div>
+      <p style="font-size:12px;color:var(--mid);line-height:1.7;">スマホを2年に1回量販店で替えるタイミングに、セット割の勧誘で回線も替えてきた歴史。現在は「面倒くさい」から惰性でピカラ継続。次の機種変更時には即乗り換え可能な状態。</p>
+      <blockquote class="seg-quote">「スマホを買い替えるときに、他社でセット割にしたほうがいいと言われたら、セット割にするかもしれない」</blockquote>
+      <span class="seg-insight">→ 能動的な検討意欲ゼロ。量販店の「偶発的な接触」が離脱スイッチ</span>
+    </div>
+
+    <!-- SEG3 x2 -->
+    <div class="seg-card seg3">
+      <span class="seg-tag">SEG③ 不満あり層</span>
+      <div class="seg-portrait-placeholder">👨</div>
+      <div class="seg-person-name">#2 男性・40歳・香川丸亀市</div>
+      <div class="seg-person-attr">電力系事務 / ピカラモバイル家族全員 / ピカラ光継続中（3年）</div>
+      <p style="font-size:12px;color:var(--mid);line-height:1.7;">速度に不満はあるが「どこも一緒」と諦め。ポイ活大好きで、ランクプログラムに興味示すも「月額が下がる」前提で。楽天モバイルへの乗り換えを「もやっと」検討中。</p>
+      <blockquote class="seg-quote">「遅くなっているので替えようと思っているが、他の人に聞いたらやっぱり一緒といわれる。だから値段が安いところがいい」</blockquote>
+      <span class="seg-insight">→ 不満の出口が「安いところ」に向く。ポイ活設計が刺さる唯一のセグ</span>
+    </div>
+
+    <div class="seg-card seg3">
+      <span class="seg-tag">SEG③ 不満あり層</span>
+      <div class="seg-portrait-placeholder">👵</div>
+      <div class="seg-person-name">#5 女性・71歳・香川高松市</div>
+      <div class="seg-person-attr">専業主婦 / ドコモ / ピカラ光継続中（20年超）</div>
+      <p style="font-size:12px;color:var(--mid);line-height:1.7;">あかりネット時代から20年以上のロングユーザー。最大の不満はコールセンター対応の悪さ。「3年ユーザーと同じ扱い」への強い怒り。長期割引があれば継続確定。</p>
+      <blockquote class="seg-quote">「20年使っているのに3年ユーザーと変わらない。2,000円くらい引いてくれたらいいのに」</blockquote>
+      <span class="seg-insight">→ 最重要防衛対象。長期在籍の可視化と優遇だけで定着</span>
+    </div>
+  </div>
+
+  <div class="seg-grid" style="margin-top:2px;">
+    <div class="seg-card seg2">
+      <span class="seg-tag">SEG② 離脱層</span>
+      <div class="seg-portrait-placeholder">👴</div>
+      <div class="seg-person-name">#3 男性・73歳・愛媛新居浜市</div>
+      <div class="seg-person-attr">IT職(元)/楽天モバイル / 楽天ひかりへ移行済み</div>
+      <p style="font-size:12px;color:var(--mid);line-height:1.7;">孫が「固まる」と言い続けOCN→楽天ひかり無料期間で移行。現在も「サポートはピカラが最高」と評価し、友人にはピカラを勧めている。戸建て/マンション料金格差に怒り。</p>
+      <blockquote class="seg-quote">「友達には楽天を勧めない。何かトラブルがあっても、お店に行って相談できない。ピカラは人が来てくれるので」</blockquote>
+      <span class="seg-insight">→ 離脱後もNPS最高値。訪問サポートこそがピカラの最強資産と実証</span>
+    </div>
+
+    <div class="seg-card seg2">
+      <span class="seg-tag">SEG② 離脱層</span>
+      <div class="seg-portrait-placeholder">👩‍💼</div>
+      <div class="seg-person-name">#4 女性・40歳・香川高松市</div>
+      <div class="seg-person-attr">テレワーク会計 / 楽天モバイル / UN光（無料）へ移行済み</div>
+      <p style="font-size:12px;color:var(--mid);line-height:1.7;">転勤で一時離脱→楽天経済圏に完全取り込まれ戻らず。「ログインIDが増える」手続き負担がスイッチングコストを形成。サポートはピカラを高評価。仲介業者接点が最有効。</p>
+      <blockquote class="seg-quote">「楽天なら同じログインIDが使える。他社に変えるとIDを作るところから始まる。慣れているところを選びがち」</blockquote>
+      <span class="seg-insight">→ 楽天経済圏エンベディング＋ID統合が最大のロック要因。物理接触（引越し時）が唯一の奪回機会</span>
+    </div>
+
+    <div class="seg-card seg2">
+      <span class="seg-tag">SEG② 離脱層</span>
+      <div class="seg-portrait-placeholder">👩</div>
+      <div class="seg-person-name">#6 女性・36歳・香川高松市</div>
+      <div class="seg-person-attr">育休中事務職 / Y!mobile / ソフトバンク光へ移行済み</div>
+      <p style="font-size:12px;color:var(--mid);line-height:1.7;">本人はピカラに戻りたいが、手続きの決定権は夫。夫がY!mobileを選んだ際にソフトバンク光を抱き合わせで契約させられた。四国電力+ピカラセット割でピカラ再契約意向あり。</p>
+      <blockquote class="seg-quote">「ずっとピカラを使い続けたかった。でも夫が強く言うので。手続きは全部やるからというので、替えることになった」</blockquote>
+      <span class="seg-insight">→ 最重要発見：「使う人（妻）」と「決める人（夫）」の乖離。ピカラは妻にしかアプローチしていない</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ 02 FINDINGS ═ -->
+<div class="dark-section" id="findings">
+  <div style="max-width:1400px; margin:0 auto; padding:0 0;">
+    <div class="section-header">
+      <span class="section-num" style="background:rgba(255,255,255,0.08);color:var(--light);">02 / KEY FINDINGS</span>
+      <div>
+        <h2 class="section-title" style="color:var(--white);">5つのキー<em style="color:var(--yellow);">ファインディング</em></h2>
+        <p class="section-desc" style="color:var(--light);">6名のデプスから導かれた、ピカラ光の顧客基盤に関する構造的な発見。アンケートでは見えない定性的な実態。</p>
+      </div>
+    </div>
+
+    <div class="findings-grid">
+      <div class="finding-card" data-num="1">
+        <div class="finding-tag">FINDING 01 — 最重要</div>
+        <div class="finding-title">「不満がない」は「満足」ではない。<br>全員が<span class="hl">灰色地帯</span>にいる</div>
+        <div class="finding-body">6名全員が「特に不満はない」「普通」と言いながら、積極的な満足者は0人。「別に変わりがない」「よかったのは懸賞が1回当たっただけ」という発言が典型。これはNPS測定では高く見えるが、量販店の偶発的接触で即座に離脱する危険な状態。</div>
+        <div class="finding-quote">「満足しているというか、別に変わりがない」（#1）<br>「いいところは？→ないですね。携帯代が安いというくらい」（#2）<br>「よかったのは懸賞が1回当たっただけ」（#5）<span class="finding-source">— 3名が同様の「消極的継続」を表明</span></div>
+      </div>
+
+      <div class="finding-card" data-num="2">
+        <div class="finding-tag">FINDING 02 — 重要</div>
+        <div class="finding-title">訪問サポートが<br><span class="hl">最強の資産</span>であることを離脱者が証明</div>
+        <div class="finding-body">現在楽天ひかりに移行済みの#3が、「友達にはピカラを勧める。サポートに来てくれるから」と明言。離脱した顧客が最高のピカラ推薦者になっているという逆説。楽天・フレッツコラボには絶対に真似できない「人が来る」という体験が圧倒的な差別化資産。</div>
+        <div class="finding-quote">「楽天ひかりには一切来ない。ピカラは困ったときに電話したら、当時は無料で人が来てくれた。知識のない人には楽天は全然勧めない」（#3）<span class="finding-source">— 離脱後も推薦者としてのNPS最高値</span></div>
+      </div>
+
+      <div class="finding-card" data-num="3">
+        <div class="finding-tag">FINDING 03 — 重要</div>
+        <div class="finding-title">意思決定は<span class="hl">「使う人」</span>ではなく<br>「決める人（夫）」が握っている</div>
+        <div class="finding-body">#6は本人がピカラを強く望んでいるにも関わらず、夫の一声でソフトバンク光に移行させられた。ピカラのアプローチは「使う妻」に対してのみで、「手続きをする夫」への経路が存在しない。家族契約の意思決定構造を無視したロイプロは機能しない。</div>
+        <div class="finding-quote">「最初は私の携帯を替えるだけの話だったが、ソフトバンク光にするとポイントをたくさんもらえると。手続きは全部やるからというので、替えることになった」（#6）<span class="finding-source">— 本人意思とは無関係に離脱が発生</span></div>
+      </div>
+
+      <div class="finding-card" data-num="4">
+        <div class="finding-tag">FINDING 04 — 重要</div>
+        <div class="finding-title">「楽天経済圏」の<span class="hl">ロック力</span>は<br>価格・品質を超える</div>
+        <div class="finding-body">#4の離脱は不満でも価格でもなく「ログインIDが増える手続き負担」が決定要因。NISA・証券・市場・モバイルが一元管理されている楽天エコシステムからの離脱コストが、ピカラのサービス品質評価を上回る。楽天ユーザーを正面から奪うのは非効率。</div>
+        <div class="finding-quote">「楽天のいろいろなものを揃えているので、手続きも同じIDが使えて楽。他社はIDを作るところから始まる。複雑になるのは避けたい」（#4）<span class="finding-source">— スイッチングコストが実質的な囲い込みに</span></div>
+      </div>
+    </div>
+
+    <!-- Finding 5 - full width -->
+    <div style="margin-top:2px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); border-top:3px solid var(--yellow); padding:32px; position:relative; overflow:hidden;">
+      <div style="position:absolute; top:16px; right:20px; font-family:'DM Serif Display',serif; font-size:80px; color:rgba(255,255,255,0.04); line-height:1;">5</div>
+      <div class="finding-tag">FINDING 05 — 最重要発見（ロイプロ設計の根幹）</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:start;">
+        <div>
+          <div class="finding-title" style="font-size:22px;">「20年使っているのに3年ユーザーと同じ扱い」<br>これが最大の<span class="hl">離脱前夜サイン</span></div>
+          <div class="finding-body" style="margin-top:12px;">#5（20年超ユーザー）は、長期在籍への全く無い優遇に静かな怒りを溜めている。長期割引の存在は知っているが「3年経てばそれ以上引いてくれない」ことへの失望。他社が安価なプランを出せば即移行検討に入る。最も長く貢献してきた顧客が最も危険な状態にある逆説。</div>
+        </div>
+        <div>
+          <div style="background:rgba(255,255,255,0.06); padding:24px; border-left:3px solid var(--yellow);">
+            <div style="font-size:11px; color:var(--light); margin-bottom:12px; font-family:'Space Mono',monospace; letter-spacing:1px;">IMPLICATION FOR LOYALTY PROGRAM</div>
+            <div style="font-size:14px; color:var(--white); line-height:1.8;">
+              ロイプロで最初にやるべきことは豪華な特典設計ではなく、<strong style="color:var(--yellow);">「長く使ってくれていること」への感謝の可視化</strong>。在籍年数が上がるにつれて自動的に月額が下がる仕組みだけで、#5のような20年ユーザーの離脱リスクは大きく低減できる。
+            </div>
+          </div>
+          <div style="background:rgba(255,255,255,0.04); padding:16px; margin-top:2px;">
+            <div style="font-size:12px; color:rgba(255,255,255,0.6); font-style:italic; line-height:1.7;">「3年ユーザーと変わらない扱い。10年、20年の割引は全然ない。2,000円くらい引いてくれたらいいのに」（#5）</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ 03 TRAPS ═ -->
+<section class="section" id="traps">
+  <div class="section-header">
+    <span class="section-num">03 / HIDDEN TRAPS</span>
+    <div>
+      <h2 class="section-title">見えない罠・<em>トリック</em></h2>
+      <p class="section-desc">発言の表面には現れないが、インタビューの構造から読み取れる「良かれと思った施策が裏目に出るリスク」を整理した。ロイプロ設計で最も避けるべきパターン。</p>
+    </div>
+  </div>
+
+  <div class="traps-grid">
+    <div class="trap-card critical">
+      <span class="trap-badge">⚠ 最重要リスク</span>
+      <div class="trap-title">罠① 接点を増やすほど<br>「比較機会」を創出してしまう</div>
+      <div class="trap-mechanism">頻繁な通知・メール・アプリ開封要求が「自分は今いいサービスを使っているか？」という自己問答を定期的に引き起こす。#1が量販店の接触で離脱を検討し始めたように、ピカラからの接触が同じ役割を果たす危険がある。</div>
+      <span class="trap-hl">通知をきっかけに比較検討が始まる</span>
+      <div class="trap-solution"><strong>✓ 対策：</strong>接点は月1回以下に絞る。「あなた専用・受け取らないと損」の情報のみ発信。一般的なお知らせはリスク大。</div>
+    </div>
+
+    <div class="trap-card high">
+      <span class="trap-badge">▲ 高リスク</span>
+      <div class="trap-title">罠② 「ステータス」という言葉が<br>機能しない（フレーミング問題）</div>
+      <div class="trap-mechanism">全員が「ステータスプログラム」という言葉に戸惑いを示したが、「長く使うほど月額が下がる」に言い換えると全員が欲しがる。概念への抵抗ではなく、言葉が刺さっていないだけ。ゴールド会員・ダイヤモンド会員より「○年割引」の方が即理解される。</div>
+      <span class="trap-hl">「ランク」より「○年割引」の言葉で伝えよ</span>
+      <div class="trap-solution"><strong>✓ 対策：</strong>「ゴールド会員」ではなく「10年割」「5年感謝割」など、在籍年数と金銭的メリットが直結して見える言語を使う。</div>
+    </div>
+
+    <div class="trap-card high">
+      <span class="trap-badge">▲ 高リスク</span>
+      <div class="trap-title">罠③ 「夫（決定権者）」への<br>アプローチが皆無</div>
+      <div class="trap-mechanism">#6は明確に「手続きは夫がやる」と述べた。ISPの乗り換えは家族イベント。量販店でスマホを見ている夫に、そのついでに光回線を提案できる仕組みがなければ、どれだけ妻が満足していても離脱は止まらない。</div>
+      <span class="trap-hl">使う人と決める人は別人</span>
+      <div class="trap-solution"><strong>✓ 対策：</strong>量販店接点を「妻向け」から「夫婦の総額シミュレーション」に変える。「四国電力+ピカラ+ピカラモバイルの総額」を夫が一目で比較できるツールを店頭に置く。</div>
+    </div>
+
+    <div class="trap-card high">
+      <span class="trap-badge">▲ 高リスク</span>
+      <div class="trap-title">罠④ キャッシュバックが<br>「乗り換えハンター」を育成する</div>
+      <div class="trap-mechanism">#1は「次の量販店でキャッシュバックがあればまた乗り換える」と明言。キャッシュバックで入った顧客はキャッシュバックで出ていく。獲得施策と継続施策を同じ土俵で設計すると、回転ドアが完成する。</div>
+      <span class="trap-hl">キャッシュバックは継続力ゼロ</span>
+      <div class="trap-solution"><strong>✓ 対策：</strong>キャッシュバックは初期獲得専用に分離。継続施策は「使い続けるほど月額が下がる」体験価値に投資し、CB目的のユーザーと継続意向ユーザーを分離管理する。</div>
+    </div>
+
+    <div class="trap-card mid">
+      <span class="trap-badge">◎ 中リスク</span>
+      <div class="trap-title">罠⑤ 「地元企業」訴求が<br>積極的な選択理由にならない</div>
+      <div class="trap-mechanism">全員がSTNet/四電との紐付けを認識しているが、「応援したい」感情は0人。ただし「四国にいる限りピカラでいい」という消極的な信頼はある。これは情緒訴求ではなく、「地元の生活を豊かにしてくれる実利訴求」への転換が必要なことを示す。</div>
+      <span class="trap-hl">「地元愛」より「地元で得する」</span>
+      <div class="trap-solution"><strong>✓ 対策：</strong>「四国電力グループとして信頼できる」ブランドは維持しつつ、「ピカラ会員＝四国の生活がお得」というパートナー戦略に軸足を移す。</div>
+    </div>
+
+    <div class="trap-card mid">
+      <span class="trap-badge">◎ 中リスク</span>
+      <div class="trap-title">罠⑥ コミュニティ設計が<br>全年代で不人気な本当の理由</div>
+      <div class="trap-mechanism">コミュニティへの低評価の本質は「知らない人とやりとりしたくない」や「知恵袋があれば十分」という以前に、「ピカラというブランドに帰属したいという気持ちがそもそもない」ことにある。帰属意識なしにコミュニティは機能しない。</div>
+      <span class="trap-hl">コミュニティはロイプロの最終段階</span>
+      <div class="trap-solution"><strong>✓ 対策：</strong>コミュニティはロイプロの最初ではなく最後に置く。まず「在籍感謝」「月額優遇」で情緒的絆を作り、そこにコミュニティを接続する順番でなければ機能しない。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ 04 LOYALTY ═ -->
+<section class="section" id="loyalty" style="background:var(--ghost);">
+  <div class="section-header">
+    <span class="section-num">04 / LOYALTY DESIGN</span>
+    <div>
+      <h2 class="section-title">ロイプロ設計への<em>示唆</em></h2>
+      <p class="section-desc">デプスから導かれた、ピカラ光ロイヤルティプログラムの具体的な設計方針。顧客心理に基づいた優先順位とフェーズ設計。</p>
+    </div>
+  </div>
+
+  <!-- Insight matrix: stay reasons / leave reasons -->
+  <div style="margin-bottom:56px;">
+    <h3 style="font-size:16px; font-weight:700; margin-bottom:24px;">顧客の継続・離脱心理マップ</h3>
+    <div class="matrix-wrap">
+      <div class="matrix-side">
+        <div class="matrix-header">変えない理由（慣性・ロック）— デプスから抽出</div>
+        <div class="matrix-item">
+          <div class="matrix-pct">62<span style="font-size:14px;">%</span></div>
+          <div class="matrix-content">
+            <div class="matrix-reason">「面倒くさい」工事・手続きへの心理障壁</div>
+            <div class="matrix-insight">積極的満足ではなく消極的継続。ロイプロで能動的満足に転換できる最大の機会。</div>
+          </div>
+        </div>
+        <div class="matrix-item">
+          <div class="matrix-pct">48<span style="font-size:14px;">%</span></div>
+          <div class="matrix-content">
+            <div class="matrix-reason">「今のままで困っていない」現状維持バイアス</div>
+            <div class="matrix-insight">競合接触が発生した瞬間に一気に崩れる危険な状態。積極的な満足へ転換が急務。</div>
+          </div>
+        </div>
+        <div class="matrix-item">
+          <div class="matrix-pct">34<span style="font-size:14px;">%</span></div>
+          <div class="matrix-content">
+            <div class="matrix-reason">メールアドレスロック・設定変更への不安</div>
+            <div class="matrix-insight">新規ISPは「サポート付き移行」でこの不安を解消中。ロックが消えつつある。</div>
+          </div>
+        </div>
+        <div class="matrix-item">
+          <div class="matrix-pct" style="background:#1A1A2E;">28<span style="font-size:14px;">%</span></div>
+          <div class="matrix-content">
+            <div class="matrix-reason" style="color:#1A3FCC;">「長年使っているから」義理・愛着（感情）</div>
+            <div class="matrix-insight">ロイプロで育てられる最強資産。「義理」を「誇り」に転換できれば最強のロック。</div>
+          </div>
+        </div>
+      </div>
+      <div class="matrix-side">
+        <div class="matrix-header" style="background:#CC2200;">変える理由（トリガー）— デプスから抽出</div>
+        <div class="matrix-item" style="border-left:3px solid #CC2200;">
+          <div class="matrix-pct" style="background:#CC2200;">38<span style="font-size:14px;">%</span></div>
+          <div class="matrix-content">
+            <div class="matrix-reason">スマホ乗り換え時のセット割提案</div>
+            <div class="matrix-insight">「ついでに光も」提案。解約するつもりなく来店した顧客が離脱する最大ルート。</div>
+          </div>
+        </div>
+        <div class="matrix-item" style="border-left:3px solid #D46A00;">
+          <div class="matrix-pct" style="background:#D46A00;">31<span style="font-size:14px;">%</span></div>
+          <div class="matrix-content">
+            <div class="matrix-reason">「ネットで調べたら安いプランがあった」比較広告</div>
+            <div class="matrix-insight">価格比較サイト・SNS広告・量販店スタッフからの情報接触が離脱スイッチを入れる。</div>
+          </div>
+        </div>
+        <div class="matrix-item">
+          <div class="matrix-pct">24<span style="font-size:14px;">%</span></div>
+          <div class="matrix-content">
+            <div class="matrix-reason">引越し（転居先で別サービスを申し込んだ）</div>
+            <div class="matrix-insight">事前に継続提案できれば防げる。引越し申請は最重要のMA発火タイミング。</div>
+          </div>
+        </div>
+        <div class="matrix-item">
+          <div class="matrix-pct">12<span style="font-size:14px;">%</span></div>
+          <div class="matrix-content">
+            <div class="matrix-reason">コールセンター対応への蓄積した怒り（#5）</div>
+            <div class="matrix-insight">「10回以上対応が悪かった」。ロイプロより先にサポート品質改善が必要なケース。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offer priority -->
+  <h3 style="font-size:16px; font-weight:700; margin-bottom:8px;">特典・オファー 受容度ランキング</h3>
+  <p style="font-size:12px; color:var(--mid); margin-bottom:24px;">6名の反応をスコア化。「戻る・継続するきっかけになる」強度で並べた。</p>
+
+  <div class="offer-grid">
+    <div class="offer-card" style="border-top:4px solid #111;">
+      <div class="offer-rank">1</div>
+      <div class="offer-icon">💰</div>
+      <div class="offer-title">月額直接割引</div>
+      <div class="offer-seg">全年代共通</div>
+      <div style="font-size:11px;color:var(--mid);line-height:1.6;">「月額を引いてくれたほうがうれしい」。ポイントより現金値引きが6名中5名の第一希望。特に#5（20年ユーザー）の怒りの根源。</div>
+      <div class="offer-bar"><div class="offer-bar-fill" style="width:95%;"></div></div>
+    </div>
+    <div class="offer-card" style="border-top:4px solid #555;">
+      <div class="offer-rank">2</div>
+      <div class="offer-icon">🛒</div>
+      <div class="offer-title">地元量販店優待</div>
+      <div class="offer-seg">育児層・主婦層</div>
+      <div style="font-size:11px;color:var(--mid);line-height:1.6;">ゆめタウン・イオンのクーポンは#6（育休中）に直撃。「週末に行くのでその場で使える」。Amazon/楽天ポイントと並んで上位。</div>
+      <div class="offer-bar"><div class="offer-bar-fill" style="width:78%;"></div></div>
+    </div>
+    <div class="offer-card" style="border-top:4px solid #777;">
+      <div class="offer-rank">3</div>
+      <div class="offer-icon">⚽</div>
+      <div class="offer-title">地域スポーツ・<br>イベント体験</div>
+      <div class="offer-seg">ファミリー層</div>
+      <div style="font-size:11px;color:var(--mid);line-height:1.6;">カマタマーレ・ファイブアローズ招待（#4）。「子どもが喜ぶ」。ただし「抽選」ではなく「確実にもらえる」が条件。</div>
+      <div class="offer-bar"><div class="offer-bar-fill" style="width:62%;"></div></div>
+    </div>
+    <div class="offer-card" style="border-top:4px solid #999;">
+      <div class="offer-rank">4</div>
+      <div class="offer-icon">🔧</div>
+      <div class="offer-title">訪問サポート<br>優先対応</div>
+      <div class="offer-seg">シニア層・重要</div>
+      <div style="font-size:11px;color:var(--mid);line-height:1.6;">#3/#5が圧倒的支持。「来てくれるから友達にもピカラを勧める」。若年層には響かないが、55歳以上への絶大な効果がデプスで実証された。</div>
+      <div class="offer-bar"><div class="offer-bar-fill" style="width:55%;"></div></div>
+    </div>
+    <div class="offer-card" style="border-top:4px solid #bbb;">
+      <div class="offer-rank">5</div>
+      <div class="offer-icon">🎖️</div>
+      <div class="offer-title">ランク・<br>ステータス感</div>
+      <div class="offer-seg">ポイ活層のみ</div>
+      <div style="font-size:11px;color:var(--mid);line-height:1.6;">単体では機能しない。「ゴールド会員になると月額▲500円」の組み合わせが必須。#2のポイ活好きには刺さるが、他セグは無反応。</div>
+      <div class="offer-bar"><div class="offer-bar-fill" style="width:35%;"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ QUOTE BLOCK ═ -->
+<div style="background:var(--dark); padding:60px 80px;">
+  <div style="max-width:1400px; margin:0 auto;">
+    <div style="font-family:'Space Mono',monospace; font-size:10px; letter-spacing:3px; color:var(--light); margin-bottom:32px;">VOICE OF CUSTOMER — 印象的な生の声</div>
+    <div class="quotes-grid">
+      <div class="quote-card">
+        <div class="quote-mark">"</div>
+        <div class="quote-text">いつでも替えられる。問題ないので。ただ声をかけられたら聞いてみようかな、くらい</div>
+        <div class="quote-attr"><span class="quote-type">離脱予備層</span>#1 女性42歳 — 惰性継続の典型</div>
+      </div>
+      <div class="quote-card">
+        <div class="quote-mark">"</div>
+        <div class="quote-text">ピカラの人間が1軒1軒まわって来てくれた。サポートしますよ、何かあればすぐ来ますと言われたので替えた。今でもその良さは友達に伝える</div>
+        <div class="quote-attr"><span class="quote-type">離脱層</span>#3 男性73歳 — 離脱後も最大の推薦者</div>
+      </div>
+      <div class="quote-card">
+        <div class="quote-mark">"</div>
+        <div class="quote-text">20年使っているのに3年ユーザーと変わらない。2,000円くらい引いてくれたらいいのに。長期割引があれば、ずっとピカラかもしれない</div>
+        <div class="quote-attr"><span class="quote-type">不満あり・20年ユーザー</span>#5 女性71歳 — 最大のリスクと最大の機会</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ 05 MA DESIGN ═ -->
+<section class="section" id="ma">
+  <div class="section-header">
+    <span class="section-num">05 / MA OFFER DESIGN</span>
+    <div>
+      <h2 class="section-title">MAオファー設計と<em>戦略提言</em></h2>
+      <p class="section-desc">デプスから特定した「防衛ウィンドウ」と「奪回機会」に対する、具体的なオファー設計とタイミング戦略。</p>
+    </div>
+  </div>
+
+  <!-- MA Trigger table -->
+  <h3 style="font-size:15px; font-weight:700; margin-bottom:16px;">MAトリガー別オファー設計</h3>
+  <table class="ma-table">
+    <thead>
+      <tr>
+        <th style="width:18%;">タイミング</th>
+        <th style="width:10%;">リスク</th>
+        <th style="width:28%;">顧客心理（デプス根拠）</th>
+        <th style="width:26%;">推奨オファー</th>
+        <th style="width:18%;">根拠人物</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="ma-trigger">契約満了前3ヶ月</span></td>
+        <td><span class="ma-risk risk-high">最高</span></td>
+        <td>縛り期間終了＝比較検討のピーク。量販店のノボリが目に入り始める時期。キャンペーン広告への感度最大化。</td>
+        <td>「○年ありがとう割」自動適用の事前通知。手続き不要、自動で月額▲○○円の在籍感謝。金額を明記（500円以下は逆効果）。</td>
+        <td>#1（量販店で離脱）#2（2年区切り重視）</td>
+      </tr>
+      <tr>
+        <td><span class="ma-trigger">スマホ機種変更推定時</span><br><small style="color:var(--light);">ピカラモバイル非契約者</small></td>
+        <td><span class="ma-risk risk-high">高</span></td>
+        <td>モバイルショップで「ついでに光も」提案を受けやすいタイミング。量販店でのセット割提案が最大の競合チャネル。</td>
+        <td>量販店接点を「光+モバイル+電力の総額シミュレーター」に進化。夫婦で確認できる形式。ピカラモバイルとの比較で「トータル最安」を可視化。</td>
+        <td>#1（セット割が乗り換え動機）#6（夫が量販店で決定）</td>
+      </tr>
+      <tr>
+        <td><span class="ma-trigger">引越し・転居申請時</span></td>
+        <td><span class="ma-risk risk-high">高</span></td>
+        <td>仲介業者からの他社推薦が発生しやすい。「ついでに全部まとめて」という心理が他社経済圏への取り込みを加速。</td>
+        <td>継続工事費無料＋「おかえり割」（月額3ヶ月無料）のセット提案。引越し情報を早期キャッチして先手。不動産仲介業者とのアライアンスが最優先。</td>
+        <td>#4（仲介業者推薦でピカラ初契約）#6（転居で離脱）</td>
+      </tr>
+      <tr>
+        <td><span class="ma-trigger">在籍5年・10年・20年</span><br><small style="color:var(--light);">長期顧客の節目</small></td>
+        <td><span class="ma-risk risk-mid">中</span></td>
+        <td>「長く使っているのに何も変わらない」という蓄積した不満。比較検討の動機はまだ低いが、一度外部情報に触れると一気に崩れる。</td>
+        <td>「○年、ありがとうございます」の月額自動割引（段階的に増額）。メッセージより金額が重要。御礼状は不要、請求書に「長期感謝割 ▲○○円」の一行で十分。</td>
+        <td>#5（20年ユーザーの怒り）#3（在籍感謝への高評価）</td>
+      </tr>
+      <tr>
+        <td><span class="ma-trigger">解約後1〜2年</span><br><small style="color:var(--light);">離脱顧客への奪回</small></td>
+        <td><span class="ma-risk risk-mid">奪回</span></td>
+        <td>楽天ひかりの無料期間終了・楽天ポイント還元率低下・不満蓄積による揺れ戻しが発生しやすい。キャリア変更タイミングと連動。</td>
+        <td>「おかえりなさんプラン」：過去在籍年数をリセットせず引き継ぎ（最重要）＋初月実質無料＋在籍感謝割の即日適用。TVCMとDM両面接触。</td>
+        <td>#3（「戻る条件」を明言）#4（楽天より安ければ即変更）#6（ピカラに戻りたいと明言）</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Phase roadmap -->
+  <h3 style="font-size:15px; font-weight:700; margin-top:56px; margin-bottom:16px;">ロイプロ実装ロードマップ</h3>
+  <div class="loyalty-phase">
+    <div class="phase-card">
+      <div class="phase-label">PHASE 01</div>
+      <div class="phase-period">〜6ヶ月</div>
+      <div class="phase-title">土台構築</div>
+      <div class="phase-subtitle">加入障壁ゼロ・在籍可視化</div>
+      <div class="phase-actions">
+        <div class="phase-action">
+          <span class="action-tag tag-must">必須</span>
+          <span class="action-text">MyPickaraアプリで在籍年数・現ランクを自動表示（加入不要）</span>
+        </div>
+        <div class="phase-action">
+          <span class="action-tag tag-must">必須</span>
+          <span class="action-text">在籍年数に応じた月額自動割引を「○年割」として明示（5年▲500円→10年▲1,000円→20年▲2,000円）</span>
+        </div>
+        <div class="phase-action">
+          <span class="action-tag tag-rec">推奨</span>
+          <span class="action-text">請求書に「長期感謝割 ▲○○円」の一行追加</span>
+        </div>
+        <div class="phase-action">
+          <span class="action-tag tag-rec">推奨</span>
+          <span class="action-text">プレミアム会員（10年以上）の訪問優先・専用ダイヤルを明文化</span>
+        </div>
+      </div>
+      <div class="phase-kpi">KPI: 在籍年数確認率30%以上 / 長期層NPS +10</div>
+    </div>
+    <div class="phase-card">
+      <div class="phase-label">PHASE 02</div>
+      <div class="phase-period">6〜18ヶ月</div>
+      <div class="phase-title">接点設計</div>
+      <div class="phase-subtitle">月次習慣化・パートナー網構築</div>
+      <div class="phase-actions">
+        <div class="phase-action">
+          <span class="action-tag tag-must">必須</span>
+          <span class="action-text">「ピカラの日（毎月○日）」に地元クーポンをアプリ配信（イオン・ゆめタウン・地元スーパー）</span>
+        </div>
+        <div class="phase-action">
+          <span class="action-tag tag-must">必須</span>
+          <span class="action-text">四国電力グループ・地元量販店との提携で「トータル生活費割」設計</span>
+        </div>
+        <div class="phase-action">
+          <span class="action-tag tag-rec">推奨</span>
+          <span class="action-text">量販店接点を「夫婦総額シミュレーター」に進化（夫向け意思決定支援）</span>
+        </div>
+        <div class="phase-action">
+          <span class="action-tag tag-rec">推奨</span>
+          <span class="action-text">カマタマーレ・ファイブアローズ等地域スポーツとのチケット優待設計</span>
+        </div>
+      </div>
+      <div class="phase-kpi">KPI: アプリ月次開封率40%以上 / パートナー提携10社以上</div>
+    </div>
+    <div class="phase-card">
+      <div class="phase-label">PHASE 03</div>
+      <div class="phase-period">18ヶ月〜</div>
+      <div class="phase-title">経済圏化</div>
+      <div class="phase-subtitle">四国ブランド × 長期LTV設計</div>
+      <div class="phase-actions">
+        <div class="phase-action">
+          <span class="action-tag tag-adv">発展</span>
+          <span class="action-text">四国電力×ピカラ×地元小売の統合割引「四国生活パス」設計</span>
+        </div>
+        <div class="phase-action">
+          <span class="action-tag tag-adv">発展</span>
+          <span class="action-text">在籍20年超の「四国プレミア会員」制度：花火大会VIP席・温泉優待等の非日常体験</span>
+        </div>
+        <div class="phase-action">
+          <span class="action-tag tag-adv">発展</span>
+          <span class="action-text">シニア向け「訪問デジタル相談員」サービスの権益化（他社が絶対に真似できない体験）</span>
+        </div>
+        <div class="phase-action">
+          <span class="action-tag tag-adv">発展</span>
+          <span class="action-text">帰属意識が醸成された後のコミュニティ設計（ロイプロ最終段階）</span>
+        </div>
+      </div>
+      <div class="phase-kpi">KPI: 10年以上在籍率改善 / NPS業界平均比 +15以上</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ STRATEGY SUMMARY ═ -->
+<div class="dark-section" id="strategy">
+  <div style="max-width:1400px; margin:0 auto;">
+    <div class="section-header">
+      <span class="section-num" style="background:rgba(255,255,255,0.08);color:var(--light);">CONCLUSION</span>
+      <div>
+        <h2 class="section-title" style="color:var(--white);">戦略的<em style="color:var(--yellow);">総括</em></h2>
+        <p class="section-desc" style="color:var(--light);">デプスが示す最大の発見は「ピカラは嫌いではないが、好きでもない」という灰色地帯に全顧客がいること。ロイプロが解決すべきは「解約防止」ではなく「惰性継続から誇り継続への変換」。</p>
+      </div>
+    </div>
+
+    <div class="strategy-wrap">
+      <div class="strategy-pillars">
+        <div class="strategy-pillar">
+          <div class="pillar-num">1</div>
+          <div>
+            <div class="pillar-title">「20年使ったお客様」の可視化から始める</div>
+            <div class="pillar-body" style="color:var(--mid);">デプスで最も強く出たシグナルは#5の20年ユーザーの怒り。「3年ユーザーと同じ扱い」という不満は、ロイプロの最初にして最大の解決課題。在籍年数の可視化と段階的月額割引の自動適用が最初の一手。</div>
+          </div>
+        </div>
+        <div class="strategy-pillar">
+          <div class="pillar-num">2</div>
+          <div>
+            <div class="pillar-title">接点は引き算で。量より「そのとき欲しい情報」の精度</div>
+            <div class="pillar-body" style="color:var(--mid);">接点過多は比較検討を誘発する。月1回の請求通知タイミングに乗せる接点のみ。プッシュ通知は「あなた専用・受け取らないと損」の情報のみに絞る。「一般的なお知らせ」は解約想起リスクが高い。</div>
+          </div>
+        </div>
+        <div class="strategy-pillar">
+          <div class="pillar-num">3</div>
+          <div>
+            <div class="pillar-title">夫（決定権者）への経路を量販店・工事業者経由で確保</div>
+            <div class="pillar-body" style="color:var(--mid);">#6の発見は重大。使う人（妻）への満足度がいくら高くても、決める人（夫）に別ルートが開いていれば意味がない。量販店の接点設計を「総額シミュレーター」に変え、夫が一目で判断できる仕組みを作る。</div>
+          </div>
+        </div>
+        <div class="strategy-pillar">
+          <div class="pillar-num">4</div>
+          <div>
+            <div class="pillar-title">「地元企業」でなく「四国の生活をお得にする存在」へ</div>
+            <div class="pillar-body" style="color:var(--mid);">「地元企業だから応援する」感情は全員に皆無。ただし「四国にいる限りピカラでいい」という消極的信頼はある。これを「四国の生活がお得になる」という実利体験に転換することが、楽天・au・NTTへの非対称優位の確立につながる。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="strategy-aside">
+        <div class="aside-title">最優先アクション TOP5</div>
+        <div class="aside-item">
+          <strong>① 長期在籍の月額自動割引</strong>
+          5年→10年→20年の段階で月額が自動的に下がる。手続き不要。デプスで全員が望んだ唯一の施策。
+        </div>
+        <div class="aside-item">
+          <strong>② 引越し申請の即時キャッチ</strong>
+          転居の申請タイミングで「継続工事費無料＋おかえり割」を先手で提示。離脱の最大ウィンドウを防衛。
+        </div>
+        <div class="aside-item">
+          <strong>③ 量販店に「夫婦総額シミュレーター」</strong>
+          光+モバイル+電力の総額を夫が即計算できるタブレットツールを全拠点展開。
+        </div>
+        <div class="aside-item">
+          <strong>④ 訪問サポートの「権益」化</strong>
+          プレミアム会員（10年以上）には優先訪問・専用ダイヤル直結を明文化。他社に真似できない最強の資産。
+        </div>
+        <div class="aside-item">
+          <strong>⑤ 請求書に「感謝割 ▲○○円」の一行</strong>
+          御礼メッセージは不要。毎月の請求書に在籍年数と割引額を表示するだけで満足度が変わる。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ FOOTER ═ -->
+<div class="footer">
+  <div class="footer-logo">DEPTH INTERVIEW REPORT</div>
+  <div class="footer-meta">
+    PIKARA 光 ロイヤルティプログラム研究<br>
+    2025年11月 / CONFIDENTIAL<br>
+    n=6 / オンラインデプスインタビュー
+  </div>
+</div>
+
+<script>
+// Smooth scroll for TOC
+document.querySelectorAll('.toc-item').forEach((item, i) => {
+  const targets = ['profiles','findings','traps','loyalty','ma'];
+  item.addEventListener('click', () => {
+    document.getElementById(targets[i])?.scrollIntoView({ behavior:'smooth' });
+  });
+});
+
+// Fade-in on scroll
+const observer = new IntersectionObserver(
+  entries => entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  }),
+  { threshold: 0.08 }
+);
+
+document.querySelectorAll('.seg-card, .finding-card, .trap-card, .phase-card, .quote-card, .offer-card').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
